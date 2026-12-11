@@ -1,44 +1,93 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-type="software">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Интерактивная демонстрация многокритериального выбора компьютерных игр методом TOPSIS.">
-  <title>PC Games TOPSIS | Демонстрация</title>
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="Интерактивный подбор компьютерных игр методом TOPSIS.">
+  <title>TOPSIS / Game selection</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <header class="topbar"><div class="wrap nav"><a class="brand" href="./">PC Games <span>TOPSIS</span></a><a href="https://github.com/qwers451/pc-games-topsis">Исходный код ↗</a></div></header>
-  <main class="wrap">
+  <a class="skip" href="#main">К основному содержимому</a>
+  <header class="masthead">
+    <div class="shell nav">
+      <a class="wordmark" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 23 14 9l5 8 6-8M7 23h18" stroke="#f5f4f0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="9" r="2" fill="#e7a65a"/></svg><span>TOPSIS<span class="wordmark-sub"> / Game selection</span></span></a>
+      <nav aria-label="Основная навигация"><a href="#method">Метод</a><a href="https://github.com/qwers451/pc-games-topsis" class="source">GitHub <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round"/></svg></a></nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
     <section class="intro">
-      <div><p class="eyebrow">СИСТЕМА ПОДДЕРЖКИ ПРИНЯТИЯ РЕШЕНИЙ</p><h1>Подбор игр<br>по вашим критериям</h1><p class="lead">Укажите характеристики компьютера и приоритеты. TOPSIS построит рейтинг подходящих игр и покажет ход вычислений.</p></div>
-      <aside class="snapshot"><span>Каталог</span><strong>16 игр</strong><small>Срез данных: 10.12.2026<br>Вычисления в браузере</small></aside>
+      <div><h1>Какая игра<br class="desktop-break"> подойдёт вам?</h1><p>Настройте приоритеты и сравните игры по восьми критериям. Рейтинг меняется сразу.</p></div>
+      <div class="catalog-meta"><div><strong>16</strong><span>игр в каталоге</span></div><div><strong>08</strong><span>критериев</span></div><p>Данные на 10.12.2026</p></div>
     </section>
     <div class="workspace">
-      <form class="panel controls" id="preferences">
-        <h2>Параметры выбора</h2>
-        <p class="hint">Пустое поле означает отсутствие ограничения.</p>
-        <div class="fields">
-          <label>Бюджет, USD<input name="budget" type="number" min="0" max="1000000" step="0.01" placeholder="Без ограничения"></label>
-          <label>ОЗУ, ГБ<input name="ram" type="number" min="0" max="1000000" step="any" placeholder="Без ограничения"></label>
-          <label>Свободное место, ГБ<input name="disk" type="number" min="0" max="1000000" step="any" placeholder="Без ограничения"></label>
-          <label>Желаемая длительность, ч<input name="hours" type="number" min="0" max="1000000" step="any" placeholder="Не задана"></label>
+      <form class="controls" id="preferences" autocomplete="off">
+        <div class="section-head"><h2>Приоритеты</h2><button class="quiet" type="reset">Сбросить <span aria-hidden="true">↺</span></button></div>
+        <p class="hint">0 — не учитывать, 5 — высокий приоритет.</p>
+        <div class="presets" role="group" aria-label="Готовые наборы весов">
+          <button type="button" data-preset="balanced" aria-pressed="true">Баланс</button><button type="button" data-preset="budget" aria-pressed="false">Экономия</button><button type="button" data-preset="reviews" aria-pressed="false">Отзывы</button>
         </div>
-        <fieldset><legend>Предпочитаемые жанры</legend><div class="genres" id="genres"></div></fieldset>
-        <fieldset class="flags"><legend>Обязательные свойства</legend><label><input type="checkbox" name="requireCoop"> Кооператив</label><label><input type="checkbox" name="requireRussian"> Русский интерфейс</label></fieldset>
-        <fieldset><legend>Веса критериев</legend><p class="hint">0 исключает критерий, 5 означает максимальный приоритет.</p><div id="weights"></div></fieldset>
-        <div class="actions"><button type="submit">Рассчитать рейтинг</button><button type="reset" class="secondary">Сбросить</button></div>
+        <div id="weights"></div>
+        <details class="filter" open>
+          <summary>Ограничения <span id="filter-count" class="filter-count"></span></summary>
+          <p class="hint">Пустое поле не ограничивает выбор.</p>
+          <div class="fields">
+            <label>Бюджет, USD<input name="budget" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="Без лимита"></label>
+            <label>ОЗУ, ГБ<input name="ram" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="Без лимита"></label>
+            <label>Место на диске, ГБ<input name="disk" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="Без лимита"></label>
+            <label>Длительность, ч<input name="hours" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="Любая"></label>
+          </div>
+          <fieldset><legend>Предпочитаемые жанры</legend><div class="genres" id="genres"></div></fieldset>
+          <fieldset class="flags"><legend>Обязательные свойства</legend><label><input type="checkbox" name="requireCoop"> Кооператив</label><label><input type="checkbox" name="requireRussian"> Русский интерфейс</label></fieldset>
+        </details>
         <p id="error" class="error" role="alert"></p>
       </form>
       <section class="results" aria-labelledby="result-title">
-        <div class="panel summary"><div><p class="eyebrow">РЕЗУЛЬТАТ РАСЧЁТА</p><h2 id="result-title">Рейтинг игр</h2><p id="count" class="hint" aria-live="polite"></p></div><div class="best"><small>Лидер рейтинга</small><strong id="winner">Не рассчитан</strong><span id="winner-score"></span></div></div>
-        <div class="panel table-panel"><div class="table-scroll"><table><caption class="sr-only">Рейтинг подходящих игр</caption><thead><tr><th>Место / игра</th><th>Цена</th><th>ОЗУ</th><th>Отзывы</th><th>TOPSIS</th></tr></thead><tbody id="ranking"></tbody></table></div></div>
-        <section class="panel explanation"><h2>Ход вычислений</h2><p class="hint">Нормированные веса, идеальные значения и расстояния до них. Баллы зависят от состава допустимых альтернатив.</p><details open><summary>Нормирование и идеальные решения</summary><div class="table-scroll"><table><thead><tr><th>Критерий</th><th>Вес</th><th>Норма</th><th>Идеал +</th><th>Идеал −</th></tr></thead><tbody id="matrix"></tbody></table></div></details><details><summary>Расстояния и исходные оценки</summary><div class="table-scroll"><table><thead id="distance-head"></thead><tbody id="distances"></tbody></table></div></details></section>
+        <div class="result-top"><h2 id="result-title">Результаты</h2><p id="count" role="status" aria-live="polite"></p></div>
+        <div class="feature">
+          <div class="feature-info">
+            <div class="feature-label"><span class="live-dot"></span> <span>Лидер рейтинга</span></div>
+            <div class="winner-content" id="winner-content">
+              <h3 id="winner">Подбираем игру</h3>
+              <p id="winner-genre" class="winner-genre"></p>
+              <div class="metric"><span id="winner-score">0,000</span><span class="metric-unit">/ 1</span></div>
+              <div class="metric-caption">Коэффициент близости к идеалу</div>
+              <div class="winner-track"><div id="winner-bar"></div></div>
+              <div class="facts" id="winner-facts"></div>
+              <a class="steam-link" id="winner-link" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">Открыть в Steam <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <figure class="plot">
+            <div class="plot-heading"><h3>Пространство решений</h3><span>D⁺ / D⁻</span></div>
+            <svg id="plot-svg" viewBox="0 0 360 236" role="img" aria-labelledby="plot-title plot-desc">
+              <title id="plot-title">Диаграмма расстояний TOPSIS</title>
+              <desc id="plot-desc">По горизонтали расстояние до положительного идеала, по вертикали расстояние до отрицательного идеала. Предпочтительна верхняя левая часть.</desc>
+              <g id="plot-grid"></g><g id="plot-points"></g>
+            </svg>
+            <figcaption class="plot-legend"><span><i class="legend-dot leader"></i> Лидер</span><span><i class="legend-dot"></i> Остальные игры</span></figcaption>
+          </figure>
+        </div>
+        <div class="ranking-head"><h3>Рейтинг игр</h3><span>По убыванию C</span></div>
+        <div class="table-scroll rank-table" tabindex="0" role="region" aria-label="Рейтинг игр">
+          <table><caption class="sr-only">Рейтинг подходящих игр</caption><thead><tr><th scope="col">Место / игра</th><th scope="col">Цена</th><th scope="col">ОЗУ</th><th scope="col">Отзывы</th><th scope="col">Балл TOPSIS</th></tr></thead><tbody id="ranking"></tbody></table>
+        </div>
       </section>
     </div>
-    <footer><p>Учебная статическая версия. Регистрация, SQLite и администрирование доступны только в оригинальном серверном приложении. Цены Steam указаны для региона США. Системные требования учитывают только ОЗУ и диск.</p><a href="https://github.com/qwers451/pc-games-topsis">Описание метода и лицензия</a></footer>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="method-intro"><h2 id="method-title">Как получился рейтинг</h2><p>Вычисления выполняются для текущего набора игр и активных критериев. Балл зависит от состава выборки.</p></div>
+      <div class="steps" aria-label="Этапы TOPSIS">
+        <div><span class="step-number">01</span><h3>Нормирование</h3><div class="formula">r<sub>ij</sub> = x<sub>ij</sub> / √∑x<sub>ij</sub>²</div></div>
+        <div><span class="step-number">02</span><h3>Взвешивание</h3><div class="formula">v<sub>ij</sub> = w<sub>j</sub> · r<sub>ij</sub></div></div>
+        <div><span class="step-number">03</span><h3>Расстояния</h3><div class="formula">D<sub>i</sub><sup>±</sup> = √∑(v<sub>ij</sub> − v<sub>j</sub><sup>±</sup>)²</div></div>
+        <div><span class="step-number">04</span><h3>Близость к идеалу</h3><div class="formula">C<sub>i</sub> = D<sub>i</sub><sup>−</sup> / (D<sub>i</sub><sup>+</sup> + D<sub>i</sub><sup>−</sup>)</div></div>
+      </div>
+      <details class="calc-detail"><summary>Нормированные веса и идеальные решения</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Нормированные веса"><table><thead><tr><th scope="col">Критерий</th><th scope="col">Вес</th><th scope="col">Норма</th><th scope="col">Идеал +</th><th scope="col">Идеал −</th></tr></thead><tbody id="matrix"></tbody></table></div></details>
+      <details class="calc-detail"><summary>Расстояния и исходные оценки</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Расстояния и исходные оценки"><table><thead id="distance-head"></thead><tbody id="distances"></tbody></table></div></details>
+    </section>
+    <footer><p>Демонстрационная версия. Цены Steam указаны в USD для региона США. Совместимость оценивается только по ОЗУ и свободному месту на диске. Регистрация и администрирование доступны в серверном приложении.</p><a href="https://github.com/qwers451/pc-games-topsis">Исходный код и описание метода ↗</a></footer>
   </main>
-  <noscript>Для расчёта TOPSIS требуется JavaScript.</noscript>
+  <noscript>Включите JavaScript для расчёта рейтинга.</noscript>
 </body>
 </html>
