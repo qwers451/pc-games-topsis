@@ -3,9 +3,6 @@ name: Deploy demo to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'demo/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +25,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test demo/topsis.test.mjs
+      - name: Verify demo files
+        run: |
+          for file in index.html style.css app.mjs catalog.mjs topsis.mjs topsis.test.mjs; do
+            test -f "demo/$file" || { echo "Missing demo/$file"; exit 1; }
+          done
+      - name: Test TOPSIS implementation
+        run: node --test demo/topsis.test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
