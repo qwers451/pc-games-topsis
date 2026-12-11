@@ -60,7 +60,7 @@ function syncControls() {
     input.disabled = unavailable;
     label.classList.toggle("is-unavailable", unavailable);
     label.title = unavailable ? (key === "genres" ? "Сначала выберите жанры" : "Сначала укажите длительность") : "";
-    name.textContent = labels[key];
+    name.textContent = labels[key] + (unavailable ? (key === "genres" ? " · выберите жанры" : " · укажите часы") : "");
     input.setAttribute("aria-label", labels[key] + (unavailable ? (key === "genres" ? ": выберите жанры" : ": укажите длительность") : ""));
     output.value = unavailable ? "0" : input.value;
     input.style.setProperty("--progress", (unavailable ? 0 : Number(input.value) * 20) + "%");
@@ -181,7 +181,9 @@ function renderPlot(ranking, motion) {
   const max = Math.max(.001, ...ranking.flatMap(x => [x.distanceBest, x.distanceWorst]));
   const magnitude = 10 ** Math.floor(Math.log10(max));
   const scale = Math.ceil(max / magnitude * 2) / 2 * magnitude * 1.02;
+  const oldScale = lastPlotScale;
   lastPlotScale = Number.isFinite(scale) && ranking.length ? scale : lastPlotScale;
+  motion = motion && oldScale === lastPlotScale;
   const limit = lastPlotScale;
   grid.replaceChildren();
   grid.append(svg("rect",{x:left,y:top,width:(right-left)*.29,height:(bottom-top)*.34,rx:4,class:"plot-zone"}));
@@ -232,6 +234,9 @@ function renderPlot(ranking, motion) {
 function renderWinner(item, motion) {
   const content = $("winner-content");
   const id = item?.game.id ?? null;
+  $("mobile-result").hidden = false;
+  $("mobile-winner").textContent = item?.game.title ?? "Нет результата";
+  $("mobile-score").textContent = item ? fmt(item.score,3) : "—";
   if (item) {
     const game = item.game;
     $("winner").textContent = game.title;

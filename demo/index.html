@@ -25,7 +25,7 @@
     <div class="workspace">
       <form class="controls" id="preferences" autocomplete="off">
         <div class="section-head"><h2>Приоритеты</h2><button class="quiet" type="reset">Сбросить <span aria-hidden="true">↺</span></button></div>
-        <p class="hint">0 — не учитывать, 5 — высокий приоритет.</p>
+        <p class="hint">0: не учитывать. 5: высокий приоритет.</p>
         <div class="presets" role="group" aria-label="Готовые наборы весов">
           <button type="button" data-preset="balanced" aria-pressed="true">Баланс</button><button type="button" data-preset="budget" aria-pressed="false">Экономия</button><button type="button" data-preset="reviews" aria-pressed="false">Отзывы</button>
         </div>
@@ -44,7 +44,7 @@
         </details>
         <p id="error" class="error" role="alert"></p>
       </form>
-      <section class="results" aria-labelledby="result-title">
+      <section class="results" id="results" aria-labelledby="result-title">
         <div class="result-top"><h2 id="result-title">Результаты</h2><p id="count" role="status" aria-live="polite"></p></div>
         <div class="feature">
           <div class="feature-info">
@@ -88,6 +88,7 @@
     </section>
     <footer><p>Демонстрационная версия. Цены Steam указаны в USD для региона США. Совместимость оценивается только по ОЗУ и свободному месту на диске. Регистрация и администрирование доступны в серверном приложении.</p><a href="https://github.com/qwers451/pc-games-topsis">Исходный код и описание метода ↗</a></footer>
   </main>
+  <a class="mobile-result" id="mobile-result" href="#results" hidden><span><small>Лидер рейтинга</small><strong id="mobile-winner"></strong></span><span class="mobile-metric"><strong id="mobile-score"></strong><small>TOPSIS ↗</small></span></a>
   <noscript>Включите JavaScript для расчёта рейтинга.</noscript>
 </body>
 </html>

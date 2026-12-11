@@ -211,3 +211,17 @@ footer a { color: var(--ink); flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.mobile-result { display: none; }
+@media (max-width: 680px) {
+  html { scroll-padding-bottom: 95px; }
+  body { padding-bottom: 84px; }
+  .mobile-result { position: fixed; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; background: var(--night); color: #f5f4ee; border: 1px solid #53656a; border-radius: 9px; padding: 10px 15px; box-shadow: 0 6px 24px #202b3033; }
+  .mobile-result:hover { text-decoration: none; }
+  .mobile-result > span { min-width: 0; }
+  .mobile-result small { display: block; font-size: 11px; color: #c3d0d0; }
+  .mobile-result strong { display: block; font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-result .mobile-metric { text-align: right; flex-shrink: 0; }
+  .mobile-result .mobile-metric strong { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 22px; line-height: 1.15; }
+  #results { scroll-margin-top: 16px; }
+}
