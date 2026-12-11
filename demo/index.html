@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивная демонстрация многокритериального выбора компьютерных игр методом TOPSIS.">
+  <title>PC Games TOPSIS | Демонстрация</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap nav"><a class="brand" href="./">PC Games <span>TOPSIS</span></a><a href="https://github.com/qwers451/pc-games-topsis">Исходный код ↗</a></div></header>
+  <main class="wrap">
+    <section class="intro">
+      <div><p class="eyebrow">СИСТЕМА ПОДДЕРЖКИ ПРИНЯТИЯ РЕШЕНИЙ</p><h1>Подбор игр<br>по вашим критериям</h1><p class="lead">Укажите характеристики компьютера и приоритеты. TOPSIS построит рейтинг подходящих игр и покажет ход вычислений.</p></div>
+      <aside class="snapshot"><span>Каталог</span><strong>16 игр</strong><small>Срез данных: 10.12.2026<br>Вычисления в браузере</small></aside>
+    </section>
+    <div class="workspace">
+      <form class="panel controls" id="preferences">
+        <h2>Параметры выбора</h2>
+        <p class="hint">Пустое поле означает отсутствие ограничения.</p>
+        <div class="fields">
+          <label>Бюджет, USD<input name="budget" type="number" min="0" max="1000000" step="0.01" placeholder="Без ограничения"></label>
+          <label>ОЗУ, ГБ<input name="ram" type="number" min="0" max="1000000" step="any" placeholder="Без ограничения"></label>
+          <label>Свободное место, ГБ<input name="disk" type="number" min="0" max="1000000" step="any" placeholder="Без ограничения"></label>
+          <label>Желаемая длительность, ч<input name="hours" type="number" min="0" max="1000000" step="any" placeholder="Не задана"></label>
+        </div>
+        <fieldset><legend>Предпочитаемые жанры</legend><div class="genres" id="genres"></div></fieldset>
+        <fieldset class="flags"><legend>Обязательные свойства</legend><label><input type="checkbox" name="requireCoop"> Кооператив</label><label><input type="checkbox" name="requireRussian"> Русский интерфейс</label></fieldset>
+        <fieldset><legend>Веса критериев</legend><p class="hint">0 исключает критерий, 5 означает максимальный приоритет.</p><div id="weights"></div></fieldset>
+        <div class="actions"><button type="submit">Рассчитать рейтинг</button><button type="reset" class="secondary">Сбросить</button></div>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+      <section class="results" aria-labelledby="result-title">
+        <div class="panel summary"><div><p class="eyebrow">РЕЗУЛЬТАТ РАСЧЁТА</p><h2 id="result-title">Рейтинг игр</h2><p id="count" class="hint" aria-live="polite"></p></div><div class="best"><small>Лидер рейтинга</small><strong id="winner">Не рассчитан</strong><span id="winner-score"></span></div></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><caption class="sr-only">Рейтинг подходящих игр</caption><thead><tr><th>Место / игра</th><th>Цена</th><th>ОЗУ</th><th>Отзывы</th><th>TOPSIS</th></tr></thead><tbody id="ranking"></tbody></table></div></div>
+        <section class="panel explanation"><h2>Ход вычислений</h2><p class="hint">Нормированные веса, идеальные значения и расстояния до них. Баллы зависят от состава допустимых альтернатив.</p><details open><summary>Нормирование и идеальные решения</summary><div class="table-scroll"><table><thead><tr><th>Критерий</th><th>Вес</th><th>Норма</th><th>Идеал +</th><th>Идеал −</th></tr></thead><tbody id="matrix"></tbody></table></div></details><details><summary>Расстояния и исходные оценки</summary><div class="table-scroll"><table><thead id="distance-head"></thead><tbody id="distances"></tbody></table></div></details></section>
+      </section>
+    </div>
+    <footer><p>Учебная статическая версия. Регистрация, SQLite и администрирование доступны только в оригинальном серверном приложении. Цены Steam указаны для региона США. Системные требования учитывают только ОЗУ и диск.</p><a href="https://github.com/qwers451/pc-games-topsis">Описание метода и лицензия</a></footer>
+  </main>
+  <noscript>Для расчёта TOPSIS требуется JavaScript.</noscript>
+</body>
+</html>
